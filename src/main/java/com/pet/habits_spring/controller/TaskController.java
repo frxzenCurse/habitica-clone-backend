@@ -1,0 +1,61 @@
+package com.pet.habits_spring.controller;
+
+import com.pet.habits_spring.dto.ReorderTasksRequest;
+import com.pet.habits_spring.dto.TaskDto;
+import com.pet.habits_spring.service.TaskService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/task")
+@RequiredArgsConstructor
+public class TaskController {
+
+    private final TaskService taskService;
+
+    @GetMapping("/user")
+    public ResponseEntity<List<TaskDto>> getUserTasks(@RequestHeader(value = "Authorization") String authHeader) {
+        return ResponseEntity.ok(taskService.getUserTasks(authHeader));
+    }
+
+    @PostMapping("/")
+    public ResponseEntity<TaskDto> create(
+            @RequestHeader(value = "Authorization") String authHeader,
+            @Validated @RequestBody TaskDto request
+    ) {
+        return ResponseEntity.ok(taskService.create(request, authHeader));
+    }
+
+    @PostMapping("/{id}/score/up")
+    public void scoreUp(@PathVariable Long id) {
+        taskService.scoreUp(id);
+    }
+
+    @PostMapping("/{id}/score/down")
+    public void scoreDown(@PathVariable Long id) {
+        taskService.scoreDown(id);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<TaskDto> update(
+            @PathVariable Long id,
+            @Validated @RequestBody TaskDto request
+    ) {
+        return ResponseEntity.ok(taskService.update(id, request));
+    }
+
+    @PatchMapping("/reorder")
+    public ResponseEntity<Void> reorderTasks(@RequestBody @Validated ReorderTasksRequest request) {
+        taskService.reorderTasks(request.taskIds());
+        return ResponseEntity.noContent().build(); // Возвращаем 204 No Content
+    }
+
+    @DeleteMapping("/{id}")
+    public void delete(@PathVariable Long id) {
+        taskService.delete(id);
+    }
+}
