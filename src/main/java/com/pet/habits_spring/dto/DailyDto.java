@@ -12,9 +12,7 @@ import lombok.experimental.SuperBuilder;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @SuperBuilder
 @Getter @Setter
@@ -23,6 +21,8 @@ public class DailyDto extends TaskDto {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private LocalDate startDate;
     private Integer streak = 0;
+    private Map<String, Boolean> checklist = new HashMap<>();
+    private Boolean collapseChecklist = false;
     @Enumerated(EnumType.STRING)
     private Frequency frequency = Frequency.WEEKLY;
     private Integer everyX = 1;

@@ -34,7 +34,10 @@ public class Daily extends Task {
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "json")
     private List<History> history = new ArrayList<>();
-
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "json")
+    private Map<String, Boolean> checklist = new HashMap<>();
+    private Boolean collapseChecklist = false;
     @Column(name = "repeat_days", nullable = false)
     private Set<DayOfWeek> repeat = EnumSet.allOf(DayOfWeek.class);
 
@@ -42,6 +45,10 @@ public class Daily extends Task {
     public void onCreate() {
         if (this.repeat == null || this.repeat.isEmpty()) {
             this.repeat = EnumSet.allOf(DayOfWeek.class);
+        }
+
+        if (this.checklist == null) {
+            this.checklist = new HashMap<>();
         }
     }
 

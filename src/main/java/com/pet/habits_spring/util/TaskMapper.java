@@ -57,6 +57,8 @@ public class TaskMapper {
 
     private Todo mapTodoToEntity(Todo todo, TodoDto dto) {
         fillParentEntityFields(todo, dto);
+        todo.setChecklist(dto.getChecklist());
+        todo.setCollapseChecklist(dto.getCollapseChecklist());
         todo.setCompleteBefore(dto.getCompleteBefore());
         todo.setCompleted(dto.getCompleted());
         return todo;
@@ -66,6 +68,8 @@ public class TaskMapper {
         fillParentEntityFields(daily, dto);
         daily.setStartDate(dto.getStartDate());
         daily.setStreak(dto.getStreak());
+        daily.setChecklist(dto.getChecklist());
+        daily.setCollapseChecklist(dto.getCollapseChecklist());
         daily.setDayOfMonth(dto.getDayOfMonth());
         daily.setWeekOfMonth(dto.getWeekOfMonth());
         daily.setEveryX(dto.getEveryX());
@@ -90,6 +94,8 @@ public class TaskMapper {
         fillParentDtoFields(entity, response);
         response.setCompleted(entity.getCompleted());
         response.setCompleteBefore(entity.getCompleteBefore());
+        response.setChecklist(entity.getChecklist());
+        response.setCollapseChecklist(entity.getCollapseChecklist());
         return response;
     }
 
@@ -98,6 +104,8 @@ public class TaskMapper {
         fillParentDtoFields(entity, response);
         response.setStartDate(entity.getStartDate());
         response.setStreak(entity.getStreak());
+        response.setChecklist(entity.getChecklist());
+        response.setCollapseChecklist(entity.getCollapseChecklist());
         response.setDayOfMonth(entity.getDayOfMonth());
         response.setWeekOfMonth(entity.getWeekOfMonth());
         response.setEveryX(entity.getEveryX());
