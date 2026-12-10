@@ -68,7 +68,11 @@ public class TaskService {
     }
 
     public void delete(Long id) {
-        taskRepo.deleteById(id);
+        if (taskRepo.existsById(id)) {
+            taskRepo.deleteById(id);
+        } else {
+            throw new TaskNotFoundException("Задача с id: " + id + " не найдена!");
+        }
     }
 
     public void scoreUp(Long id) {
