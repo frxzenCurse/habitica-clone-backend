@@ -1,6 +1,8 @@
 package com.pet.habits_spring.service;
 
+import com.pet.habits_spring.dto.StatisticsDto;
 import com.pet.habits_spring.dto.TaskDto;
+import com.pet.habits_spring.exceptions.InvalidDataException;
 import com.pet.habits_spring.exceptions.TaskNotFoundException;
 import com.pet.habits_spring.model.*;
 import com.pet.habits_spring.repo.TaskOrderRepo;
@@ -75,19 +77,26 @@ public class TaskService {
         }
     }
 
+    // Задачи имеют максимальную серию в 60, то же самое и с историей
     public void scoreUp(Long id) {
         Task task = findById(id);
 
         if (task instanceof  Daily daily) {
+            if (daily.isLastHistoryEquals(LocalDate.now())) {
+                throw new InvalidDataException("Ежедневное задание за дату: " + LocalDate.now() + " уже выполнено");
+            }
             daily.addHistory(new History(LocalDate.now().toString(), true, daily.getIsDue()));
             daily.setCompleted(true);
-            daily.setStreak(daily.getStreak() + 1);
+            Integer currentStreak = daily.getStreak();
+            daily.setStreak(currentStreak < 60 ? currentStreak + 1 : currentStreak);
             taskRepo.save(daily);
         } else if (task instanceof Todo todo) {
             todo.setCompleted(true);
+            todo.setCompletedDate(LocalDate.now());
             taskRepo.save(todo);
         } else if (task instanceof Habit habit) {
-            habit.setCounterUp(habit.getCounterUp() + 1);
+            Integer currentCounter = habit.getCounterUp();
+            habit.setCounterUp(currentCounter < 60 ? currentCounter + 1 : currentCounter);
             updateHabitHistory(habit);
             taskRepo.save(habit);
         }
@@ -97,15 +106,20 @@ public class TaskService {
         Task task = findById(id);
 
         if (task instanceof  Daily daily) {
+            if (!daily.isLastHistoryEquals(LocalDate.now())) {
+                throw new InvalidDataException("Ежедневное задание за дату: " + LocalDate.now() + " не выполнено");
+            }
             daily.removeLastHistory();
             daily.setCompleted(false);
             daily.setStreak(daily.getStreak() - 1);
             taskRepo.save(daily);
         } else if (task instanceof Todo todo) {
             todo.setCompleted(false);
+            todo.setCompletedDate(null);
             taskRepo.save(todo);
         } else if (task instanceof Habit habit) {
-            habit.setCounterDown(habit.getCounterDown() + 1);
+            Integer currentCounter = habit.getCounterDown();
+            habit.setCounterDown(currentCounter < 60 ? currentCounter + 1 : currentCounter);
             updateHabitHistory(habit);
             taskRepo.save(habit);
         }
@@ -114,6 +128,40 @@ public class TaskService {
     @Transactional
     public void reorderTasks(List<Long> taskIds) {
         taskOrderRepo.updatePositions(taskIds);
+    }
+
+    public List<StatisticsDto> getUserTasksStatistics(String token) {
+        User user = userService.findUserByToken(token);
+        List<Task> tasks = taskRepo.findAllByUserIdOrderByPositionAscIdAsc(user.getId());
+        List<StatisticsDto> statistics = new ArrayList<>();
+
+        tasks.forEach(item -> {
+            if (item instanceof Todo todo) {
+                if (todo.getCompleted()) {
+                    statistics.add(
+                        new StatisticsDto(todo.getCompletedDate().toString(), "todo")
+                    );
+                }
+            }
+            if (item instanceof Daily daily) {
+                List<StatisticsDto> dailyStats = daily.getHistory().stream()
+                        .map(history -> new StatisticsDto(
+                                history.getDate(), "daily", history.getCompleted()
+                        ))
+                        .toList();
+                statistics.addAll(dailyStats);
+            }
+            if (item instanceof Habit habit) {
+                List<StatisticsDto> dailyStats = habit.getHistory().stream()
+                        .map(history -> new StatisticsDto(
+                                history.getDate(), "habit", history.getScoreUp(), history.getScoreDown()
+                        ))
+                        .toList();
+                statistics.addAll(dailyStats);
+            }
+        });
+
+        return statistics;
     }
 
     public Task findById(Long id) {
@@ -133,11 +181,19 @@ public class TaskService {
         return daily;
     }
 
+    public List<History> preenHistory(List<History> histories) {
+        while (histories.size() > 60) {
+            histories.remove(0);
+        }
+
+        return histories;
+    }
+
     private void updateHabitHistory(Habit habit) {
         History history = new History(
                 LocalDate.now().toString(), habit.getCounterUp(), habit.getCounterDown()
         );
-        if (habit.isLastHistoryToday(LocalDate.now())) {
+        if (habit.isLastHistoryEquals(LocalDate.now())) {
             habit.setLastHistory(history);
         } else {
             habit.addHistory(history);

@@ -1,6 +1,7 @@
 package com.pet.habits_spring.controller;
 
 import com.pet.habits_spring.dto.ReorderTasksRequest;
+import com.pet.habits_spring.dto.StatisticsDto;
 import com.pet.habits_spring.dto.TaskDto;
 import com.pet.habits_spring.service.TaskService;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,11 @@ public class TaskController {
     @GetMapping("/user")
     public ResponseEntity<List<TaskDto>> getUserTasks(@RequestHeader(value = "Authorization") String authHeader) {
         return ResponseEntity.ok(taskService.getUserTasks(authHeader));
+    }
+
+    @GetMapping("/user/statistics")
+    public ResponseEntity<List<StatisticsDto>> getUserTasksStatistics(@RequestHeader(value = "Authorization") String authHeader) {
+        return ResponseEntity.ok(taskService.getUserTasksStatistics(authHeader));
     }
 
     @PostMapping("/")

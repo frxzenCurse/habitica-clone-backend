@@ -21,6 +21,7 @@ import java.util.Map;
 public class Todo extends Task {
     private Boolean completed = false;
     private LocalDate completeBefore;
+    private LocalDate completedDate;
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "json")
     private Map<String, Boolean> checklist = new HashMap<>();

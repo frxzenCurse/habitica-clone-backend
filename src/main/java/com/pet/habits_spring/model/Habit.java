@@ -34,7 +34,7 @@ public class Habit extends Task {
         this.history.set(this.history.size() - 1, history);
     }
 
-    public Boolean isLastHistoryToday(LocalDate date) {
+    public Boolean isLastHistoryEquals(LocalDate date) {
         if (this.history == null || this.history.isEmpty()) {
             return false;
         }

@@ -56,6 +56,14 @@ public class Daily extends Task {
         this.history.add(history);
     }
 
+    public Boolean isLastHistoryEquals(LocalDate date) {
+        if (this.history == null || this.history.isEmpty()) {
+            return false;
+        }
+
+        return this.history.get(this.history.size() - 1).getDate().equals(date.toString());
+    }
+
     public void removeLastHistory() {
         if (!this.history.isEmpty()) {
             this.history.remove(this.history.size() - 1);

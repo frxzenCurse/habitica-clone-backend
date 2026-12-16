@@ -63,16 +63,23 @@ public class UserCronService {
             if (item instanceof Daily daily) {
                 boolean isDue = TaskScheduler.shouldDo(daily, date);
 
-                if (isDue) {
+                if (isDue && !daily.isLastHistoryEquals(date)) {
                     daily.setCompleted(false);
                     daily.setStreak(0);
                     daily.addHistory(new History(date.toString(), false, false));
-                    taskService.save(daily);
                 }
+                daily.setHistory(taskService.preenHistory(daily.getHistory()));
+                taskService.save(daily);
             }
             if (item instanceof Habit habit) {
-                habit.setCounterDown(0);
-                habit.setCounterUp(0);
+                if (!habit.isLastHistoryEquals(date)) {
+                    habit.setCounterDown(0);
+                    habit.setCounterUp(0);
+                    habit.addHistory(
+                            new History(date.toString(), habit.getCounterUp(), habit.getCounterDown())
+                    );
+                }
+                habit.setHistory(taskService.preenHistory(habit.getHistory()));
                 taskService.save(habit);
             }
         });
