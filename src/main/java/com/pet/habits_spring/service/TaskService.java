@@ -139,14 +139,14 @@ public class TaskService {
             if (item instanceof Todo todo) {
                 if (todo.getCompleted()) {
                     statistics.add(
-                        new StatisticsDto(todo.getCompletedDate().toString(), "todo")
+                        new StatisticsDto(todo.getCompletedDate().toString(), "todo", todo.getTitle())
                     );
                 }
             }
             if (item instanceof Daily daily) {
                 List<StatisticsDto> dailyStats = daily.getHistory().stream()
                         .map(history -> new StatisticsDto(
-                                history.getDate(), "daily", history.getCompleted()
+                                history.getDate(), "daily", daily.getTitle(), history.getCompleted()
                         ))
                         .toList();
                 statistics.addAll(dailyStats);
@@ -154,7 +154,7 @@ public class TaskService {
             if (item instanceof Habit habit) {
                 List<StatisticsDto> dailyStats = habit.getHistory().stream()
                         .map(history -> new StatisticsDto(
-                                history.getDate(), "habit", history.getScoreUp(), history.getScoreDown()
+                                history.getDate(), "habit", habit.getTitle(),history.getScoreUp(), history.getScoreDown()
                         ))
                         .toList();
                 statistics.addAll(dailyStats);
