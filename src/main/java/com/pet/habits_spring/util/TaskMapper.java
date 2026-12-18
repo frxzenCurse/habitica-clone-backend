@@ -84,6 +84,7 @@ public class TaskMapper {
         fillParentEntityFields(habit, dto);
         habit.setUp(dto.getUp());
         habit.setDown(dto.getDown());
+        habit.setFrequency(dto.getFrequency());
         habit.setCounterDown(dto.getCounterDown());
         habit.setCounterUp(dto.getCounterUp());
         return habit;
@@ -127,6 +128,7 @@ public class TaskMapper {
         response.setCounterDown(entity.getCounterDown());
         response.setCounterUp(entity.getCounterUp());
         response.setHistory(entity.getHistory());
+        response.setFrequency(entity.getFrequency());
         return response;
     }
 

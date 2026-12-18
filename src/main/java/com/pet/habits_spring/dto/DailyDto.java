@@ -3,8 +3,6 @@ package com.pet.habits_spring.dto;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.pet.habits_spring.enums.Frequency;
 import com.pet.habits_spring.model.History;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -23,7 +21,6 @@ public class DailyDto extends TaskDto {
     private Integer streak = 0;
     private Map<String, Boolean> checklist = new HashMap<>();
     private Boolean collapseChecklist = false;
-    @Enumerated(EnumType.STRING)
     private Frequency frequency = Frequency.WEEKLY;
     private Integer everyX = 1;
     private Integer dayOfMonth;

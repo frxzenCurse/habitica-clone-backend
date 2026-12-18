@@ -1,6 +1,7 @@
 package com.pet.habits_spring.util;
 
 import com.pet.habits_spring.model.Daily;
+import com.pet.habits_spring.model.Habit;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -65,6 +66,34 @@ public class TaskScheduler {
                 // Fallback (если оба списка пустые — берем число из startDate)
                 int fallbackDay = Math.min(startDate.getDayOfMonth(), targetDate.lengthOfMonth());
                 yield  targetDate.getDayOfMonth() == fallbackDay;
+            }
+        };
+    }
+
+    public static boolean shouldResetHabit(Habit habit, LocalDate targetDate) {
+        String dateStr = habit.getLastHistory().getDate();
+        LocalDate lastDate = LocalDate.parse(dateStr);
+
+        return switch (habit.getFrequency()) {
+            case DAILY -> {
+                long daysBetween = ChronoUnit.DAYS.between(lastDate, targetDate);
+
+                yield daysBetween > 0;
+            }
+            case WEEKLY -> {
+                LocalDate startWeek = lastDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+                LocalDate targetWeek = targetDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+                long weeksBetween = ChronoUnit.WEEKS.between(startWeek, targetWeek);
+
+                yield weeksBetween > 0;
+            }
+            case MONTHLY -> {
+                long monthsBetween = ChronoUnit.MONTHS.between(
+                    lastDate.withDayOfMonth(1),
+                    targetDate.withDayOfMonth(1)
+                );
+
+                yield monthsBetween > 0;
             }
         };
     }

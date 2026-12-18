@@ -173,6 +173,10 @@ public class TaskService {
         return taskRepo.save(task);
     }
 
+    public void saveAll(List<Task> tasks) {
+        taskRepo.saveAll(tasks);
+    }
+
     public Daily updateDaily(Daily daily) {
         boolean isDue = TaskScheduler.shouldDo(daily, LocalDate.now());
         daily.setIsDue(isDue);

@@ -1,8 +1,7 @@
 package com.pet.habits_spring.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import com.pet.habits_spring.enums.Frequency;
+import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -22,6 +21,8 @@ public class Habit extends Task {
     private Boolean down = false;
     private Integer counterUp = 0;
     private Integer counterDown = 0;
+    @Enumerated(EnumType.STRING)
+    private Frequency frequency = Frequency.DAILY;
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "json")
     private List<History> history = new ArrayList<>();
@@ -32,6 +33,10 @@ public class Habit extends Task {
 
     public void setLastHistory(History history) {
         this.history.set(this.history.size() - 1, history);
+    }
+
+    public History getLastHistory() {
+        return this.history.get(this.history.size() - 1);
     }
 
     public Boolean isLastHistoryEquals(LocalDate date) {

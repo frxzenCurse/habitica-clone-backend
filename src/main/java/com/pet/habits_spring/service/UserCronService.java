@@ -50,6 +50,27 @@ public class UserCronService {
             processSingleMissedDay(tasks, missedDate);
         }
 
+        List<Task> taskList = tasks.stream()
+                .map(item -> {
+                    if (item instanceof Daily daily) {
+                        daily.setHistory(taskService.preenHistory(daily.getHistory()));
+                        return taskService.updateDaily(daily);
+                    }
+                    if (item instanceof Habit habit) {
+                        if (habit.getCounterUp() > 0 || habit.getCounterDown() > 0) {
+                            if (TaskScheduler.shouldResetHabit(habit, currentGameDate)) {
+                                habit.setCounterDown(0);
+                                habit.setCounterUp(0);
+                            }
+                        }
+                        habit.setHistory(taskService.preenHistory(habit.getHistory()));
+                        return habit;
+                    }
+                    return item;
+                }).toList();
+
+        taskService.saveAll(taskList);
+
         tasks.forEach(item -> {
             if (item instanceof Daily daily) {
                 Task task = taskService.updateDaily(daily);
@@ -69,17 +90,8 @@ public class UserCronService {
                         daily.addHistory(new History(date.toString(), false, false));
                     }
                     daily.setCompleted(false);
+                    taskService.save(daily);
                 }
-                daily.setHistory(taskService.preenHistory(daily.getHistory()));
-                taskService.save(daily);
-            }
-            if (item instanceof Habit habit) {
-                if (!habit.isLastHistoryEquals(date)) {
-                    habit.setCounterDown(0);
-                    habit.setCounterUp(0);
-                }
-                habit.setHistory(taskService.preenHistory(habit.getHistory()));
-                taskService.save(habit);
             }
         });
     }
