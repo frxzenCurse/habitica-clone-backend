@@ -81,7 +81,7 @@ public class AuthService {
                 .lastCron(Instant.now())
                 .build();
 
-        com.pet.habits_spring.model.User user = userService.saveUser(newUser);
+        com.pet.habits_spring.model.User user = userService.save(newUser);
         user.setTags(tagService.createDefaultTags(user));
 
 

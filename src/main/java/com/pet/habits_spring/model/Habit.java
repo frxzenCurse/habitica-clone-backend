@@ -27,6 +27,18 @@ public class Habit extends Task {
     @Column(columnDefinition = "json")
     private List<History> history = new ArrayList<>();
 
+    @Override
+    public void scoreUp() {
+        this.setCounterUp(this.counterUp + 1);
+        updateHistory();
+    }
+
+    @Override
+    public void scoreDown() {
+        this.setCounterDown(this.counterDown + 1);
+        updateHistory();
+    }
+
     public void addHistory(History history) {
         this.history.add(history);
     }
@@ -45,5 +57,28 @@ public class Habit extends Task {
         }
 
         return this.history.get(this.history.size() - 1).getDate().equals(date.toString());
+    }
+
+    private void updateHistory() {
+        History history = new History(
+                LocalDate.now().toString(), this.counterUp, this.counterDown
+        );
+        if (isLastHistoryEquals(LocalDate.now())) {
+            setLastHistory(history);
+        } else {
+            addHistory(history);
+        }
+    }
+
+    public void setCounterUp(Integer counterUp) {
+        if (counterUp < 60 && counterUp > 0) {
+            this.counterUp = counterUp;
+        }
+    }
+
+    public void setCounterDown(Integer counterDown) {
+        if (counterDown < 60 && counterDown > 0) {
+            this.counterDown = counterDown;
+        }
     }
 }

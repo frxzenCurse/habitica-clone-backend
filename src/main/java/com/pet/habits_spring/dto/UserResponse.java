@@ -16,6 +16,10 @@ public class UserResponse {
     private Long id;
     private String username;
     private String email;
+    private int hp;
+    private int maxHp;
+    private int exp;
+    private int expToNextLvl;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime registrationDate;
     private List<Tag> tags;

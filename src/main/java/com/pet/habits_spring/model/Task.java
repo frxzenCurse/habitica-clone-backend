@@ -1,6 +1,8 @@
 package com.pet.habits_spring.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.pet.habits_spring.enums.Difficulty;
+import com.pet.habits_spring.enums.Frequency;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
@@ -19,7 +21,7 @@ import java.util.List;
 @NoArgsConstructor @AllArgsConstructor
 @SuperBuilder
 @EntityListeners(AuditingEntityListener.class)
-public class Task {
+public abstract class Task {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -33,6 +35,9 @@ public class Task {
     @LastModifiedDate
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Difficulty difficulty = Difficulty.EASY;
     @ManyToMany
     @JoinTable(
             name = "tasks_tags",
@@ -44,4 +49,7 @@ public class Task {
     @JoinColumn(name = "user_id")
     @JsonIgnore
     private User user;
+
+    public abstract void scoreUp();
+    public abstract void scoreDown();
 }

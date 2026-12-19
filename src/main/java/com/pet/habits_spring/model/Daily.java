@@ -1,6 +1,7 @@
 package com.pet.habits_spring.model;
 
 import com.pet.habits_spring.enums.Frequency;
+import com.pet.habits_spring.exceptions.InvalidDataException;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
@@ -49,6 +50,32 @@ public class Daily extends Task {
 
         if (this.checklist == null) {
             this.checklist = new HashMap<>();
+        }
+    }
+
+    @Override
+    public void scoreUp() {
+        if (isLastHistoryEquals(LocalDate.now())) {
+            throw new InvalidDataException("Ежедневное задание за дату: " + LocalDate.now() + " уже выполнено");
+        }
+        addHistory(new History(LocalDate.now().toString(), true, this.isDue));
+        this.completed = true;
+        this.setStreak(this.streak + 1);
+    }
+
+    @Override
+    public void scoreDown() {
+        if (!isLastHistoryEquals(LocalDate.now())) {
+            throw new InvalidDataException("Ежедневное задание за дату: " + LocalDate.now() + " не выполнено");
+        }
+        removeLastHistory();
+        this.completed = false;
+        this.setStreak(this.streak - 1);
+    }
+
+    public void setStreak(Integer streak) {
+        if (streak < 60 && streak > 0) {
+            this.streak = streak;
         }
     }
 

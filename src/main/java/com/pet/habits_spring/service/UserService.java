@@ -23,7 +23,7 @@ public class UserService implements UserDetailsService {
     private final UserRepo userRepo;
 
 
-    public User saveUser(User user) {
+    public User save(User user) {
         return userRepo.save(user);
     }
 

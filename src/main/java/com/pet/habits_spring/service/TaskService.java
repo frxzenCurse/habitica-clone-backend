@@ -2,7 +2,6 @@ package com.pet.habits_spring.service;
 
 import com.pet.habits_spring.dto.StatisticsDto;
 import com.pet.habits_spring.dto.TaskDto;
-import com.pet.habits_spring.exceptions.InvalidDataException;
 import com.pet.habits_spring.exceptions.TaskNotFoundException;
 import com.pet.habits_spring.model.*;
 import com.pet.habits_spring.repo.TaskOrderRepo;
@@ -78,51 +77,29 @@ public class TaskService {
     }
 
     // Задачи имеют максимальную серию в 60, то же самое и с историей
-    public void scoreUp(Long id) {
+    public TaskDto scoreUp(Long id, String token) {
         Task task = findById(id);
+        User user = userService.findUserByToken(token);
 
-        if (task instanceof  Daily daily) {
-            if (daily.isLastHistoryEquals(LocalDate.now())) {
-                throw new InvalidDataException("Ежедневное задание за дату: " + LocalDate.now() + " уже выполнено");
-            }
-            daily.addHistory(new History(LocalDate.now().toString(), true, daily.getIsDue()));
-            daily.setCompleted(true);
-            Integer currentStreak = daily.getStreak();
-            daily.setStreak(currentStreak < 60 ? currentStreak + 1 : currentStreak);
-            taskRepo.save(daily);
-        } else if (task instanceof Todo todo) {
-            todo.setCompleted(true);
-            todo.setCompletedDate(LocalDate.now());
-            taskRepo.save(todo);
-        } else if (task instanceof Habit habit) {
-            Integer currentCounter = habit.getCounterUp();
-            habit.setCounterUp(currentCounter < 60 ? currentCounter + 1 : currentCounter);
-            updateHabitHistory(habit);
-            taskRepo.save(habit);
-        }
+        task.scoreUp();
+        user.gainExp(task.getDifficulty().getValue() * 2);
+        userService.save(user);
+
+        return taskMapper.toDto(taskRepo.save(task));
     }
 
-    public void scoreDown(Long id) {
+    public TaskDto scoreDown(Long id, String token) {
         Task task = findById(id);
+        User user = userService.findUserByToken(token);
 
-        if (task instanceof  Daily daily) {
-            if (!daily.isLastHistoryEquals(LocalDate.now())) {
-                throw new InvalidDataException("Ежедневное задание за дату: " + LocalDate.now() + " не выполнено");
-            }
-            daily.removeLastHistory();
-            daily.setCompleted(false);
-            daily.setStreak(daily.getStreak() - 1);
-            taskRepo.save(daily);
-        } else if (task instanceof Todo todo) {
-            todo.setCompleted(false);
-            todo.setCompletedDate(null);
-            taskRepo.save(todo);
-        } else if (task instanceof Habit habit) {
-            Integer currentCounter = habit.getCounterDown();
-            habit.setCounterDown(currentCounter < 60 ? currentCounter + 1 : currentCounter);
-            updateHabitHistory(habit);
-            taskRepo.save(habit);
+        task.scoreDown();
+        if (task instanceof Habit) {
+            user.lossHp(task.getDifficulty().getValue());
+        } else {
+            user.lossExp(task.getDifficulty().getValue() * 2);
         }
+
+        return taskMapper.toDto(taskRepo.save(task));
     }
 
     @Transactional

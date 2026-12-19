@@ -1,5 +1,6 @@
 package com.pet.habits_spring.model;
 
+import com.pet.habits_spring.exceptions.InvalidDataException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.PrePersist;
@@ -32,5 +33,23 @@ public class Todo extends Task {
         if (this.checklist == null) {
             this.checklist = new HashMap<>();
         }
+    }
+
+    @Override
+    public void scoreUp() {
+        if (this.completed) {
+            throw new InvalidDataException("Задача " + this.getTitle() + " уже выполнена");
+        }
+        this.completed = true;
+        this.completedDate = LocalDate.now();
+    }
+
+    @Override
+    public void scoreDown() {
+        if (!this.completed) {
+            throw new InvalidDataException("Задача " + this.getTitle() + " не выполнена");
+        }
+        this.completed = false;
+        this.completedDate = null;
     }
 }

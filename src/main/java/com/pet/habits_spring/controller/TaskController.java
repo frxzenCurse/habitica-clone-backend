@@ -3,6 +3,7 @@ package com.pet.habits_spring.controller;
 import com.pet.habits_spring.dto.ReorderTasksRequest;
 import com.pet.habits_spring.dto.StatisticsDto;
 import com.pet.habits_spring.dto.TaskDto;
+import com.pet.habits_spring.model.Task;
 import com.pet.habits_spring.service.TaskService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -37,13 +38,19 @@ public class TaskController {
     }
 
     @PostMapping("/{id}/score/up")
-    public void scoreUp(@PathVariable Long id) {
-        taskService.scoreUp(id);
+    public ResponseEntity<TaskDto> scoreUp(
+            @RequestHeader(value = "Authorization") String authHeader,
+            @PathVariable Long id
+    ) {
+        return ResponseEntity.ok(taskService.scoreUp(id, authHeader));
     }
 
     @PostMapping("/{id}/score/down")
-    public void scoreDown(@PathVariable Long id) {
-        taskService.scoreDown(id);
+    public ResponseEntity<TaskDto> scoreDown(
+            @RequestHeader(value = "Authorization") String authHeader,
+            @PathVariable Long id
+    ) {
+        return ResponseEntity.ok(taskService.scoreDown(id, authHeader));
     }
 
     @PutMapping("/{id}")
